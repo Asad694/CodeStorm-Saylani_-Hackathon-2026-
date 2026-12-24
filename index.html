@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Safar Saathi — Smart Transportation for Karachi</title>
+    <meta
+      name="description"
+      content="Complete Karachi smart transportation planner: interactive corridor map, route search, transport comparison, student/senior fare estimates, monthly savings, and favourite journeys."
+    />
+    <meta property="og:title" content="Safar Saathi — Smart Transportation for Karachi" />
+    <meta
+      property="og:description"
+      content="Plan trips across Green Line BRT, Orange Line BRT, Peoples Bus, EV & Pink Bus, local coaches, rickshaws, and ride-hailing in Karachi."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Fonts: Bricolage Grotesque (Display), Plus Jakarta Sans (Body), JetBrains Mono (Tabular Fares & Times) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="shortcut icon" href="images/fav.ico" type="image/x-icon">
+
+
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <!-- =========================================================
+         TOP NAVIGATION BAR (3-Zone Contract: Brand | Nav | Action)
+         ========================================================= -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#planner" class="brand-wordmark">Safar Saathi</a>
+
+        <nav class="main-nav" aria-label="Primary navigation">
+          <a href="#planner" class="nav-link">Planner</a>
+          <a href="#map" class="nav-link">Map</a>
+          <a href="#compare" class="nav-link">Compare</a>
+          <a href="#routes" class="nav-link">Routes</a>
+          <a href="#favourites" class="nav-link">Favourites</a>
+        </nav>
+
+        <div class="header-action">
+          <a href="#planner" class="btn btn-primary btn-sm">Plan Journey</a>
+          <button
+            type="button"
+            id="mobile-menu-toggle"
+            class="mobile-menu-btn"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-nav-drawer" class="mobile-nav" hidden>
+        <a href="#planner" class="mobile-nav-link">Planner</a>
+        <a href="#map" class="mobile-nav-link">Corridor Map</a>
+        <a href="#compare" class="mobile-nav-link">Compare Fares</a>
+        <a href="#routes" class="mobile-nav-link">Route Search</a>
+        <a href="#favourites" class="mobile-nav-link">Favourites</a>
+        <a href="#guide" class="mobile-nav-link">Timings &amp; Guide</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- =========================================================
+           SECTION 1: HERO & JOURNEY PLANNER
+           ========================================================= -->
+      <section id="planner" class="hero-section">
+        <div class="container hero-grid">
+          <!-- Left Column: Headline & Interactive Planner Form -->
+          <div class="hero-content">
+            <h1 class="hero-title">Move across Karachi with clear fares and routes.</h1>
+            <p class="hero-subtitle">
+              Plan everyday trips across Green Line BRT, Peoples Bus, EV &amp; Pink Bus, local coaches, rickshaws, and ride-hailing in seconds.
+            </p>
+
+            <form id="journey-form" class="planner-panel" novalidate>
+              <!-- From / Swap / To -->
+              <div class="planner-endpoints">
+                <div class="field-group">
+                  <label for="from-select" class="field-label">From</label>
+                  <select id="from-select" class="field-control" required></select>
+                </div>
+
+                <button
+                  type="button"
+                  id="swap-stops-btn"
+                  class="swap-btn"
+                  aria-label="Swap starting point and destination"
+                  title="Swap stops"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="17 1 21 5 17 9"></polyline>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                    <polyline points="7 23 3 19 7 15"></polyline>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                  </svg>
+                </button>
+
+                <div class="field-group">
+                  <label for="to-select" class="field-label">To</label>
+                  <select id="to-select" class="field-control" required></select>
+                </div>
+              </div>
+
+              <!-- Row 2: Passengers, Departure Time, Traffic -->
+              <div class="planner-options">
+                <div class="field-group">
+                  <span class="field-label" id="passengers-label">Passengers</span>
+                  <div class="stepper" role="group" aria-labelledby="passengers-label">
+                    <button type="button" id="pax-decrease" class="stepper-btn" aria-label="Decrease passengers">−</button>
+                    <span id="pax-count" class="stepper-value mono">1</span>
+                    <button type="button" id="pax-increase" class="stepper-btn" aria-label="Increase passengers">+</button>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="departure-select" class="field-label">Departure time</label>
+                  <select id="departure-select" class="field-control field-control-md">
+                    <option value="now">Leave now (Normal)</option>
+                    <option value="08:30">8:30 AM (Morning rush)</option>
+                    <option value="14:00">2:00 PM (Midday)</option>
+                    <option value="18:00">6:00 PM (Evening rush)</option>
+                    <option value="21:30">9:30 PM (Night)</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <span class="field-label" id="traffic-label">Traffic</span>
+                  <div class="segmented" role="group" aria-labelledby="traffic-label">
+                    <button type="button" class="segmented-btn is-active" data-traffic="normal" aria-pressed="true">Normal</button>
+                    <button type="button" class="segmented-btn" data-traffic="rush" aria-pressed="false">Rush hour</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Row 3: Fare Profile (Student/Senior Discount) & Ride Preference -->
+              <div class="planner-sub-options">
+                <div class="field-group">
+                  <label for="fare-profile-select" class="field-label">Fare profile (public transit)</label>
+                  <select id="fare-profile-select" class="field-control field-control-md">
+                    <option value="standard">Standard adult fare</option>
+                    <option value="student">Student pass (−20%)</option>
+                    <option value="senior">Senior / special (−30%)</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="ride-pref-select" class="field-label">Comfort &amp; safety filter</label>
+                  <select id="ride-pref-select" class="field-control field-control-md">
+                    <option value="all">All options</option>
+                    <option value="ac">Air-conditioned only</option>
+                    <option value="women">Include Pink Bus priority</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Inline Validation Message -->
+              <p id="planner-error" class="inline-error" role="alert" hidden></p>
+
+              <div class="planner-submit-row">
+                <button type="submit" id="find-routes-btn" class="btn btn-primary btn-block">
+                  Find Routes &amp; Compare Fares
+                </button>
+              </div>
+            </form>
+
+            <!-- Quick Corridor Picks -->
+            <div class="quick-corridors">
+              <span class="quick-label">Popular trips</span>
+              <div id="quick-corridors-list" class="quick-links"></div>
+            </div>
+
+            <!-- Recent Searches (populated dynamically from localStorage) -->
+            <div id="recent-searches-wrap" class="quick-corridors" hidden>
+              <span class="quick-label">Recent</span>
+              <div id="recent-searches-list" class="quick-links"></div>
+            </div>
+          </div>
+
+          <!-- Right Column: Karachi Transit Editorial Photography -->
+          <div class="hero-media-frame">
+            <img
+              src="images/1.jpg"
+              alt="Red rapid transit bus traveling along a palm-lined boulevard in Karachi during golden hour"
+              class="hero-image"
+              referrerpolicy="no-referrer"
+            />
+            <div class="media-fallback" hidden>
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="4" y="3" width="16" height="14" rx="2"></rect>
+                <path d="M4 11h16M8 17v3M16 17v3M8 7h.01M16 7h.01"></path>
+              </svg>
+              <span>Karachi Smart Transit</span>
+            </div>
+            <div class="hero-media-scrim">
+              <p class="hero-media-caption">Shahrah-e-Faisal corridor · 24 major Karachi hubs · 11 public transit routes</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 2: TRANSPORT COMPARISON & FARE / DURATION RESULTS
+           ========================================================= -->
+      <section id="compare" class="section">
+        <div class="container">
+          <!-- Journey Summary Header -->
+          <div class="results-header">
+            <div>
+              <p class="section-kicker" id="results-kicker">Active journey comparison</p>
+              <h2 class="section-title" id="results-title">Saddar to Clifton</h2>
+              <p class="results-meta" id="results-meta">8.2 km · Normal traffic · 1 passenger · Standard fare</p>
+            </div>
+
+            <div class="results-actions">
+              <button type="button" id="copy-summary-btn" class="btn btn-outline btn-sm">
+                Copy Summary
+              </button>
+              <button type="button" id="print-trip-btn" class="btn btn-outline btn-sm">
+                Print Trip
+              </button>
+              <button type="button" id="save-favourite-btn" class="btn btn-outline btn-sm">
+                <svg id="fav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                <span id="save-favourite-label">Save Journey</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Feedback status message (inline, accessible) -->
+          <p id="save-feedback" class="inline-feedback" role="status" aria-live="polite" hidden></p>
+
+          <!-- Full-Width 4-Column Journey Metrics Strip -->
+          <div class="summary-strip" aria-label="Journey estimate summary">
+            <div class="summary-cell">
+              <span class="summary-label">Estimated distance</span>
+              <span class="summary-value mono" id="metric-distance">8.2 km</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-label">Lowest fare</span>
+              <span class="summary-value mono" id="metric-cheapest">Rs. 40</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-label">Fastest option</span>
+              <span class="summary-value mono" id="metric-fastest">18 min</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-label">Monthly bus savings</span>
+              <span class="summary-value mono" id="metric-monthly-save">Rs. 18,400</span>
+            </div>
+          </div>
+
+          <!-- Monthly & Carbon Insight Line (quiet unboxed text) -->
+          <p id="commute-insight" class="commute-insight">
+            Commuting 5 days/week (round trip, 22 days/mo): choosing public transit over a solo AC car saves an estimated amount every month and reduces carbon emissions.
+          </p>
+
+          <!-- Filter & Sort Toolbar -->
+          <div class="toolbar">
+            <div class="segmented" id="mode-filter-group" role="tablist" aria-label="Filter transport modes">
+              <button type="button" class="segmented-btn is-active" data-mode-filter="all" role="tab" aria-selected="true">All Modes</button>
+              <button type="button" class="segmented-btn" data-mode-filter="public" role="tab" aria-selected="false">Public Transit</button>
+              <button type="button" class="segmented-btn" data-mode-filter="shared" role="tab" aria-selected="false">Auto / Shared</button>
+              <button type="button" class="segmented-btn" data-mode-filter="ride" role="tab" aria-selected="false">Ride-Hailing</button>
+            </div>
+
+            <div class="sort-control">
+              <label for="sort-select" class="sort-label">Sort by</label>
+              <select id="sort-select" class="field-control field-control-sm">
+                <option value="value">Best Value</option>
+                <option value="fastest">Fastest First</option>
+                <option value="cheapest">Cheapest First</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Comparison Table (Desktop) & Cards (Mobile) -->
+          <div class="table-wrap">
+            <table class="compare-table" id="compare-table">
+              <thead>
+                <tr>
+                  <th scope="col">Transport mode</th>
+                  <th scope="col">Route &amp; notes</th>
+                  <th scope="col" class="num-col">Duration &amp; arrival</th>
+                  <th scope="col" class="num-col">Estimated fare</th>
+                  <th scope="col" class="action-col">Breakdown</th>
+                </tr>
+              </thead>
+              <tbody id="compare-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Empty State if a mode/comfort filter has zero results -->
+          <div id="compare-empty" class="empty-state" hidden>
+            <p class="empty-title">No options match the current filter.</p>
+            <p class="empty-text">Switch back to all modes and comfort options to compare every choice for this trip.</p>
+            <button type="button" id="reset-mode-filter-btn" class="btn btn-outline btn-sm">Show All Options</button>
+          </div>
+
+          <!-- Inline Route Details & Fare Formula Breakdown Panel -->
+          <div id="route-detail-panel" class="detail-panel" hidden>
+            <div class="detail-header">
+              <div>
+                <p class="detail-kicker" id="detail-kicker">Step-by-step route breakdown</p>
+                <h3 class="detail-title" id="detail-title">Route Details</h3>
+              </div>
+              <button type="button" id="close-detail-btn" class="btn btn-outline btn-sm">Close</button>
+            </div>
+
+            <div class="detail-grid">
+              <div class="detail-block">
+                <h4 class="detail-subtitle">Estimated stops &amp; timeline</h4>
+                <ol id="detail-steps" class="timeline-list"></ol>
+              </div>
+              <div class="detail-block">
+                <h4 class="detail-subtitle">Fare &amp; monthly cost breakdown</h4>
+                <div id="detail-fare-box" class="fare-breakdown"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 3: INTERACTIVE KARACHI CORRIDOR MAP (Pure SVG)
+           ========================================================= -->
+      <section id="map" class="section section-alt">
+        <div class="container">
+          <div class="section-header section-header-row">
+            <div>
+              <h2 class="section-title">Karachi corridor map</h2>
+              <p class="section-subtitle">
+                Click any stop directly on the schematic map to set your starting point or destination. Your active journey is highlighted in teal.
+              </p>
+            </div>
+            <div class="segmented" id="map-click-mode" role="group" aria-label="Map click action">
+              <button type="button" class="segmented-btn is-active" data-map-mode="from" aria-pressed="true">Pick From</button>
+              <button type="button" class="segmented-btn" data-map-mode="to" aria-pressed="false">Pick To</button>
+            </div>
+          </div>
+
+          <!-- Line Overlay Toggles -->
+          <div class="map-legend-bar" id="map-line-toggles" aria-label="Toggle transit line overlays"></div>
+
+          <!-- Clean Interactive SVG Network Map -->
+          <div class="map-card">
+            <svg
+              id="karachi-map-svg"
+              class="map-svg"
+              viewBox="0 0 960 540"
+              role="img"
+              aria-label="Interactive schematic map of major Karachi transit hubs and routes"
+            ></svg>
+            <div class="map-status-bar">
+              <span id="map-hint-text" class="map-hint-text">Click a stop node to update your starting point.</span>
+              <span id="map-active-corridor" class="map-active-corridor mono">Saddar → Clifton</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 4: ROUTE SEARCH & KARACHI TRANSIT DIRECTORY
+           ========================================================= -->
+      <section id="routes" class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Explore Karachi routes</h2>
+              <p class="section-subtitle">
+                Search BRT corridors, Peoples Bus lines, electric buses, and local coaches by route number, area, or stop name.
+              </p>
+            </div>
+          </div>
+
+          <div class="routes-toolbar">
+            <div class="search-box">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="search"
+                id="route-search-input"
+                class="search-input"
+                placeholder="Search e.g. R1, Saddar, Gulshan, Green Line, Clifton..."
+                aria-label="Search Karachi transit routes"
+              />
+              <button type="button" id="clear-search-btn" class="clear-search-btn" hidden aria-label="Clear search">Clear</button>
+            </div>
+
+            <div class="segmented" id="directory-filter-group" role="tablist" aria-label="Filter route directory">
+              <button type="button" class="segmented-btn is-active" data-dir-filter="all" role="tab" aria-selected="true">All</button>
+              <button type="button" class="segmented-btn" data-dir-filter="brt" role="tab" aria-selected="false">BRT</button>
+              <button type="button" class="segmented-btn" data-dir-filter="peoples" role="tab" aria-selected="false">Peoples Bus</button>
+              <button type="button" class="segmented-btn" data-dir-filter="ev" role="tab" aria-selected="false">EV &amp; Pink</button>
+              <button type="button" class="segmented-btn" data-dir-filter="local" role="tab" aria-selected="false">Local Bus</button>
+            </div>
+          </div>
+
+          <p id="routes-count-meta" class="results-meta results-meta-spaced">Showing 11 of 11 routes</p>
+
+          <div id="routes-grid" class="routes-grid"></div>
+
+          <div id="routes-empty" class="empty-state" hidden>
+            <p class="empty-title">No transit routes matched your search.</p>
+            <p class="empty-text">Try searching for a major stop like Numaish, Saddar, Tower, Gulshan, or Korangi.</p>
+            <button type="button" id="reset-route-search-btn" class="btn btn-outline btn-sm">Reset Filters</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 5: FAVOURITE JOURNEYS (localStorage)
+           ========================================================= -->
+      <section id="favourites" class="section section-alt">
+        <div class="container">
+          <div class="section-header section-header-row">
+            <div>
+              <h2 class="section-title">Favourite journeys</h2>
+              <p class="section-subtitle">
+                Save regular university, office, or weekend commutes in your browser for one-click access.
+              </p>
+            </div>
+            <div class="fav-header-actions">
+              <span id="favourites-count" class="results-meta mono">0 saved</span>
+              <button type="button" id="toggle-add-fav-btn" class="btn btn-outline btn-sm">+ Add Custom</button>
+            </div>
+          </div>
+
+          <!-- Inline Add Custom Favourite Form -->
+          <form id="add-fav-form" class="add-fav-panel" hidden>
+            <div class="add-fav-grid">
+              <div class="field-group">
+                <label for="fav-new-label" class="field-label">Label</label>
+                <input
+                  type="text"
+                  id="fav-new-label"
+                  class="field-control"
+                  placeholder="e.g. Morning University Commute"
+                  maxlength="40"
+                />
+              </div>
+              <div class="field-group">
+                <label for="fav-new-from" class="field-label">From</label>
+                <select id="fav-new-from" class="field-control"></select>
+              </div>
+              <div class="field-group">
+                <label for="fav-new-to" class="field-label">To</label>
+                <select id="fav-new-to" class="field-control"></select>
+              </div>
+              <div class="add-fav-btns">
+                <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                <button type="button" id="cancel-add-fav-btn" class="btn btn-outline btn-sm">Cancel</button>
+              </div>
+            </div>
+            <p id="add-fav-error" class="inline-error" role="alert" hidden></p>
+          </form>
+
+          <div id="favourites-grid" class="favourites-grid"></div>
+
+          <div id="favourites-empty" class="empty-state">
+            <p class="empty-title">No favourite journeys saved yet.</p>
+            <p class="empty-text">Plan any trip above and click Save Journey, or add a custom commute right here.</p>
+            <a href="#planner" class="btn btn-primary btn-sm">Go to Journey Planner</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 6: TIMINGS, FARE RULES & COMMUTER GUIDE
+           ========================================================= -->
+      <section id="guide" class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Operating timings, guide &amp; fare rules</h2>
+              <p class="section-subtitle">
+                Practical reference for Karachi’s flat-fare public transit, operating hours, and distance-based street options.
+              </p>
+            </div>
+          </div>
+
+          <div class="guide-grid">
+            <article class="guide-card">
+              <div class="guide-media">
+                <img
+                  src="images/2.jpg"
+                  alt="Modern bus rapid transit platform with glass canopy and waiting commuters"
+                  class="guide-image"
+                  referrerpolicy="no-referrer"
+                />
+                <div class="media-fallback" hidden><span>BRT Stations</span></div>
+              </div>
+              <div class="guide-body">
+                <h3 class="guide-title">Dedicated BRT Lines</h3>
+                <p class="guide-meta">Green Line · Orange Line · 6:00 AM – 10:00 PM</p>
+                <p class="guide-text">
+                  Dedicated lanes bypass heavy Shahrah-e-Sher Shah Suri congestion. Keep a Breeze Card topped up to skip ticket queue lines.
+                </p>
+              </div>
+            </article>
+
+            <article class="guide-card">
+              <div class="guide-media">
+                <img
+                  src="images/3.jpg"
+                  alt="Clean air-conditioned interior of a modern city electric transit bus"
+                  class="guide-image"
+                  referrerpolicy="no-referrer"
+                />
+                <div class="media-fallback" hidden><span>Air-Conditioned Buses</span></div>
+              </div>
+              <div class="guide-body">
+                <h3 class="guide-title">Peoples, EV &amp; Pink Buses</h3>
+                <p class="guide-meta">AC service · 7:00 AM – 10:00 PM</p>
+                <p class="guide-text">
+                  Air-conditioned buses connect Clifton, Saddar, Gulshan, Airport, and Korangi at predictable fares. Pink Bus runs dedicated women-only service.
+                </p>
+              </div>
+            </article>
+
+            <article class="guide-card">
+              <div class="guide-media">
+                <img
+                  src="images/4.jpg"
+                  alt="Classic green and yellow auto rickshaw on a sunlit city road"
+                  class="guide-image"
+                  referrerpolicy="no-referrer"
+                />
+                <div class="media-fallback" hidden><span>Auto Rickshaw</span></div>
+              </div>
+              <div class="guide-body">
+                <h3 class="guide-title">Rickshaw &amp; Ride-Hailing</h3>
+                <p class="guide-meta">24/7 availability · Distance + peak factor</p>
+                <p class="guide-text">
+                  Best for late-night travel or last-mile links. Always confirm the fare before boarding a street rickshaw, especially during rush hour.
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <!-- Operating Hours & Pricing Table -->
+          <div class="table-wrap fare-rules-wrap">
+            <table class="compare-table fare-rules-table">
+              <thead>
+                <tr>
+                  <th scope="col">Service type</th>
+                  <th scope="col">Typical hours</th>
+                  <th scope="col">Pricing rule</th>
+                  <th scope="col" class="num-col">Base / Flat</th>
+                  <th scope="col" class="num-col">Per km</th>
+                  <th scope="col">Rush hour impact</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="cell-primary">Green / Orange Line BRT</td>
+                  <td class="cell-muted mono">06:00 – 22:00</td>
+                  <td class="cell-muted">Per passenger, flat corridor fare</td>
+                  <td class="num-col mono">Rs. 25–55</td>
+                  <td class="num-col mono">—</td>
+                  <td class="cell-muted">Low (+10% time, same fare)</td>
+                </tr>
+                <tr>
+                  <td class="cell-primary">Peoples / EV / Pink Bus</td>
+                  <td class="cell-muted mono">07:00 – 22:00</td>
+                  <td class="cell-muted">Per passenger, flat city fare</td>
+                  <td class="num-col mono">Rs. 50–60</td>
+                  <td class="num-col mono">—</td>
+                  <td class="cell-muted">Moderate (+30–35% time, same fare)</td>
+                </tr>
+                <tr>
+                  <td class="cell-primary">Local Mini Bus / Coach</td>
+                  <td class="cell-muted mono">06:00 – 23:00</td>
+                  <td class="cell-muted">Per passenger, stage-based estimate</td>
+                  <td class="num-col mono">Rs. 30</td>
+                  <td class="num-col mono">Rs. 3.5</td>
+                  <td class="cell-muted">Moderate (+40% time, same fare)</td>
+                </tr>
+                <tr>
+                  <td class="cell-primary">Auto Rickshaw (up to 3 pax)</td>
+                  <td class="cell-muted mono">24 hours</td>
+                  <td class="cell-muted">Per vehicle (shared split shown)</td>
+                  <td class="num-col mono">Rs. 80</td>
+                  <td class="num-col mono">Rs. 28</td>
+                  <td class="cell-muted">High (+40% time, 1.25× fare)</td>
+                </tr>
+                <tr>
+                  <td class="cell-primary">Bike Ride (1 pax per bike)</td>
+                  <td class="cell-muted mono">24 hours</td>
+                  <td class="cell-muted">Per passenger bike booking</td>
+                  <td class="num-col mono">Rs. 45</td>
+                  <td class="num-col mono">Rs. 16</td>
+                  <td class="cell-muted">Low (+15% time, 1.25× fare)</td>
+                </tr>
+                <tr>
+                  <td class="cell-primary">AC Car Ride (up to 4 pax)</td>
+                  <td class="cell-muted mono">24 hours</td>
+                  <td class="cell-muted">Per vehicle booking</td>
+                  <td class="num-col mono">Rs. 160</td>
+                  <td class="num-col mono">Rs. 46</td>
+                  <td class="cell-muted">High (+45% time, 1.35× fare)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="disclaimer-note">
+            Note: Distances, arrival times, carbon savings, and fares are planning estimates for everyday budgeting and may vary slightly by operator, fuel rates, and live road conditions.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================================
+         FOOTER
+         ========================================================= -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand-block">
+          <span class="footer-brand">Safar Saathi</span>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span class="footer-copy">Smart Transportation for Karachi · Saylani CodeStorm</span>
+        </div>
+
+        <div class="footer-links">
+          <a href="#planner" class="footer-link">Planner</a>
+          <a href="#map" class="footer-link">Map</a>
+          <a href="#compare" class="footer-link">Compare</a>
+          <a href="#routes" class="footer-link">Routes</a>
+          <a href="#favourites" class="footer-link">Favourites</a>
+          <button type="button" id="theme-toggle-btn" class="footer-theme-btn">Dark theme</button>
+          <button type="button" id="reset-data-btn" class="footer-reset-btn">Reset Data</button>
+        </div>
+      </div>
+
+      <!-- Inline Confirmation Bar (avoids window.confirm) -->
+      <div id="reset-confirm-bar" class="container reset-confirm-bar" hidden>
+        <p class="reset-confirm-text">Clear all saved favourite journeys, recent searches, and theme preference from this browser?</p>
+        <div class="reset-confirm-actions">
+          <button type="button" id="confirm-reset-yes" class="btn btn-danger btn-sm">Yes, clear data</button>
+          <button type="button" id="confirm-reset-no" class="btn btn-outline btn-sm">Cancel</button>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/script.js"></script>
+  </body>
+</html>
